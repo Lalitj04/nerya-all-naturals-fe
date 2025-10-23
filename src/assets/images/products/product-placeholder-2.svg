@@ -1,0 +1,25 @@
+<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="productGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4A5A5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8B7355;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="400" fill="#F5F4F2"/>
+  
+  <!-- Product jar shape -->
+  <ellipse cx="200" cy="250" rx="80" ry="20" fill="#A0826D" opacity="0.6"/>
+  <rect x="120" y="150" width="160" height="100" fill="url(#productGrad2)"/>
+  <ellipse cx="200" cy="150" rx="80" ry="20" fill="#E8B4B8"/>
+  
+  <!-- Lid -->
+  <rect x="180" y="130" width="40" height="20" rx="5" fill="#6B5D52"/>
+  
+  <!-- Text -->
+  <text x="200" y="330" font-family="Arial, sans-serif" font-size="16" fill="#6B5D52" text-anchor="middle">
+    Organic Cream
+  </text>
+</svg>
+

@@ -1,0 +1,11 @@
+<svg width="200" height="60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Leaf icon -->
+  <path d="M 20 30 Q 30 15 40 30 Q 30 45 20 30 Z" fill="#6B5D52"/>
+  <path d="M 30 30 L 30 45" stroke="#6B5D52" stroke-width="2"/>
+  
+  <!-- Text -->
+  <text x="50" y="40" font-family="Arial, sans-serif" font-size="24" fill="#6B5D52" font-weight="bold">
+    Nerya
+  </text>
+</svg>
+

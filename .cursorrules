@@ -1,0 +1,145 @@
+# Cursor AI Development Rules for Nerya All Naturals Frontend
+
+## Project Overview
+- React 19 + Vite application
+- E-commerce platform for natural products
+- Modern, clean, and accessible UI
+
+## Code Style & Conventions
+
+### JavaScript/React
+- Use functional components with hooks (no class components)
+- Use arrow functions for component definitions
+- Prefer named exports over default exports
+- Use destructuring for props
+- Keep components small and focused (single responsibility)
+- Use meaningful variable and function names (camelCase for variables, PascalCase for components)
+
+### File Structure
+- Component files: PascalCase (e.g., `ProductCard.jsx`)
+- Utility files: camelCase (e.g., `formatPrice.js`)
+- One component per file
+- Co-locate related files (component, styles, tests in same directory)
+
+### Component Organization
+```
+ComponentName/
+  ├── ComponentName.jsx
+  ├── ComponentName.module.css (if using CSS modules)
+  └── index.js (for clean imports)
+```
+
+### State Management
+- Use `useState` for local component state
+- Use `useEffect` with proper dependency arrays
+- Consider `useReducer` for complex state logic
+- Avoid prop drilling - suggest Context API or state management library when needed
+
+### Props & Types
+- Always validate props with PropTypes or consider TypeScript
+- Document complex prop structures with JSDoc comments
+- Use sensible defaults for optional props
+
+### Styling
+- use only colours like shades of mud, pink, white 
+- Follow existing styling approach (currently CSS)
+- Use semantic class names
+- Prefer CSS modules or styled-components for component-specific styles
+- Maintain mobile-first responsive design
+- Ensure accessibility (WCAG 2.1 AA standards)
+
+### Code Quality
+- Follow ESLint rules configured in project
+- No unused variables or imports
+- No console.logs in production code (use proper logging)
+- Handle errors gracefully with error boundaries
+- Add loading and error states for async operations
+
+## Best Practices
+
+### Performance
+- Lazy load routes and heavy components
+- Memoize expensive computations with `useMemo`
+- Use `useCallback` for functions passed as props
+- Optimize images (use appropriate formats and sizes)
+- Avoid unnecessary re-renders
+
+### Accessibility
+- Use semantic HTML elements
+- Include proper ARIA labels where needed
+- Ensure keyboard navigation works
+- Maintain proper heading hierarchy
+- Add alt text for images
+
+### Security
+- Sanitize user inputs
+- Use environment variables for sensitive data
+- Validate data on both client and server
+- Implement proper authentication/authorization checks
+
+### API Integration
+- Create separate service files for API calls
+- Use async/await over .then()
+- Implement proper error handling
+- Show loading states during data fetching
+- Cache responses when appropriate
+
+## Development Workflow
+
+### When Creating Features
+1. Understand requirements fully before coding
+2. Plan component structure
+3. Build from smallest components up
+4. Test responsiveness and accessibility
+5. Handle edge cases and error states
+
+### When Refactoring
+- Maintain backward compatibility unless explicitly asked to break it
+- Preserve existing functionality
+- Improve code incrementally
+- Add comments explaining complex logic
+
+### When Fixing Bugs
+- Identify root cause and discuss before implementing fix
+- Consider edge cases
+- Explain what caused the bug and how the fix addresses it
+
+## Communication
+
+### Code Comments
+- do not commit anything without asking
+
+### Responses
+- Explain what changes you're making and why in one liners and ask i want explaination for any point
+- Highlight important decisions or trade-offs
+- Ask for clarification when requirements are ambiguous
+- Suggest improvements when you see opportunities
+
+## Project-Specific Guidelines
+
+### User Experience
+- Fast loading times (< 3 seconds)
+- Clear feedback for user actions
+- Intuitive navigation
+- Mobile-friendly design
+- Graceful degradation for older browsers
+
+## Don't Do
+
+- Don't create unnecessary abstractions
+- Don't ignore ESLint warnings
+- Don't commit commented-out code
+- Don't use inline styles unless absolutely necessary
+- Don't make breaking changes without discussion
+- Don't assume - ask if unclear about requirements
+- Don't add external dependencies without mentioning them
+
+## Testing (when implemented)
+- Write tests for critical business logic
+- Test user interactions and edge cases
+- Maintain test coverage for new features
+
+---
+
+**Note**: These rules are guidelines. If a specific situation requires deviation, explain the reasoning and suggest the best approach.
+
