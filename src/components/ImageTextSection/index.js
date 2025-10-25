@@ -1,0 +1,2 @@
+export { ImageTextSection } from './ImageTextSection';
+

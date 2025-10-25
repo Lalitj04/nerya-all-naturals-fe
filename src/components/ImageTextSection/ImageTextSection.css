@@ -1,0 +1,134 @@
+.image-text-section {
+  padding: 4rem 2rem;
+  background-color: var(--white);
+}
+
+.image-text-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+}
+
+.image-text-image {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image-text-img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(107, 93, 82, 0.15);
+  object-fit: cover;
+}
+
+.image-text-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.image-text-heading {
+  color: var(--mud-dark);
+  font-size: 2.5rem;
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.image-text-paragraph {
+  color: var(--mud-medium);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.image-text-button {
+  background-color: var(--pink-dark);
+  color: var(--white);
+  border: none;
+  padding: 1rem 2.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(212, 165, 165, 0.3);
+  align-self: flex-start;
+  width: auto;
+}
+
+.image-text-button:hover {
+  background-color: var(--pink-medium);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(212, 165, 165, 0.4);
+}
+
+.image-text-button:focus {
+  outline: 3px solid var(--pink-light);
+  outline-offset: 2px;
+}
+
+.image-text-button:active {
+  transform: translateY(0);
+}
+
+/* Image Right Alignment */
+.image-right .image-text-container {
+  flex-direction: row-reverse;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .image-text-section {
+    padding: 3rem 1.5rem;
+  }
+
+  .image-text-container {
+    flex-direction: column !important;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .image-text-heading {
+    font-size: 2rem;
+  }
+
+  .image-text-paragraph {
+    font-size: 1rem;
+  }
+
+  .image-text-img {
+    max-width: 100%;
+  }
+
+  .image-text-button {
+    align-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .image-text-section {
+    padding: 2rem 1rem;
+  }
+
+  .image-text-heading {
+    font-size: 1.75rem;
+  }
+
+  .image-text-paragraph {
+    font-size: 0.95rem;
+  }
+
+  .image-text-button {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+  }
+}
+
