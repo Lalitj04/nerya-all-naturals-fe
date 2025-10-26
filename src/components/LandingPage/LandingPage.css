@@ -15,7 +15,7 @@
 /* Header */
 .header {
   background-color: var(--white);
-  padding: 1.5rem 2rem;
+  padding: 0rem 2rem;
   box-shadow: 0 2px 8px rgba(107, 93, 82, 0.1);
   position: sticky;
   top: 0;
@@ -30,11 +30,19 @@
   align-items: center;
 }
 
-.logo h2 {
-  color: var(--mud-dark);
-  font-size: 1.5rem;
-  margin: 0;
-  font-weight: 600;
+.logo {
+  margin-left: -2rem;
+}
+
+.logo-image {
+  height: 72px;
+  width: 71px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+  transform: scale(1.05);
 }
 
 .nav-links {
@@ -56,8 +64,62 @@
   color: var(--pink-dark);
 }
 
-/* Hero Section */
-.hero {
+/* Hero Section - Scrollable */
+.hero-scrollable {
+  position: relative;
+  padding: 4rem 2rem;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hero-scroll-button {
+  background-color: var(--pink-dark);
+  color: var(--white);
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(212, 165, 165, 0.3);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.hero-scroll-button:hover {
+  background-color: var(--pink-medium);
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(212, 165, 165, 0.4);
+}
+
+.hero-scroll-button:active {
+  transform: scale(0.95);
+}
+
+.hero-scroll-button:focus {
+  outline: 3px solid var(--pink-light);
+  outline-offset: 2px;
+}
+
+.hero-scroll-container {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex: 1;
+  scroll-snap-type: x mandatory;
+}
+
+.hero-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-slide {
   background: linear-gradient(135deg, var(--pink-lightest) 0%, var(--cream) 100%);
   padding: 4rem 2rem;
   display: flex;
@@ -65,6 +127,9 @@
   justify-content: center;
   gap: 3rem;
   min-height: 500px;
+  min-width: 100%;
+  flex-shrink: 0;
+  scroll-snap-align: start;
 }
 
 .hero-content {
@@ -124,6 +189,43 @@
   height: auto;
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(107, 93, 82, 0.15);
+}
+
+.hero-scroll-dots {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+  z-index: 10;
+}
+
+.hero-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--pink-light);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.hero-dot:hover {
+  background-color: var(--pink-medium);
+  transform: scale(1.2);
+}
+
+.hero-dot.active {
+  background-color: var(--pink-dark);
+  width: 32px;
+  border-radius: 6px;
+}
+
+.hero-dot:focus {
+  outline: 2px solid var(--pink-dark);
+  outline-offset: 2px;
 }
 
 /* Features Section */
@@ -229,7 +331,17 @@
     gap: 1rem;
   }
 
-  .hero {
+  .hero-scrollable {
+    padding: 3rem 1.5rem;
+  }
+
+  .hero-scroll-button {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+  }
+
+  .hero-slide {
     flex-direction: column;
     text-align: center;
     padding: 3rem 1.5rem;
@@ -262,13 +374,27 @@
     padding: 1rem;
   }
 
-  .logo h2 {
-    font-size: 1.25rem;
+  .logo-image {
+    height: 40px;
   }
 
   .nav-links {
     gap: 0.75rem;
     font-size: 0.9rem;
+  }
+
+  .hero-scrollable {
+    padding: 2rem 1rem;
+  }
+
+  .hero-scroll-button {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+  }
+
+  .hero-slide {
+    padding: 2rem 1rem;
   }
 
   .hero-title {
