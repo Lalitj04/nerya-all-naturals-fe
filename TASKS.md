@@ -47,13 +47,13 @@ This React 19 + Vite frontend currently has zero backend integration: there is n
 Execute these **one at a time, top to bottom** — the order respects dependencies (infra → auth → products → cart → checkout → admin → profile → blog → polish). Each task is self-contained enough to complete and verify before starting the next. Check the box when done.
 
 ### Phase 1 — Infra / Config (foundation; nothing else works without this)
-- [ ] **T1.** Add `axios` (or confirm a native `fetch` wrapper) to `package.json` dependencies and install.
-- [ ] **T2.** Create `.env.example` and `.env` with `VITE_API_BASE_URL=http://localhost:8080`; add `.env` (not `.env.example`) to `.gitignore`.
-- [ ] **T3.** Decide + document token storage strategy (`localStorage` for `token`/`refreshToken`, replacing the ad hoc `sessionStorage` user object in `UserContext.jsx`).
-- [ ] **T4.** Create `src/services/apiClient.js` — configured axios instance reading `import.meta.env.VITE_API_BASE_URL`, attaching `Authorization: Bearer <token>`, and centrally handling the standard error shape (`code`, `message`, `timestamp`, `path`, `fieldErrors`).
-- [ ] **T5.** Add request/response interceptor for automatic `401` → `POST /api/auth/refresh` → retry flow (per the "Quick auth flow" section of `API_REFERENCE.md`).
-- [ ] **T6.** Scaffold one service file per resource area: `authService.js`, `productsService.js`, `categoriesService.js`, `cartService.js`, `ordersService.js`, `paymentsService.js`, `blogService.js`, `mediaService.js`, `reviewsService.js`, `customersService.js`, `inventoryService.js`, `usersService.js`.
-- [ ] **T7.** Create shared `<Spinner>` and `<ErrorMessage>` components and a global `<ErrorBoundary>` (per `.cursorrules`) for reuse across all async views.
+- [x] **T1.** Add `axios` (or confirm a native `fetch` wrapper) to `package.json` dependencies and install.
+- [x] **T2.** Create `.env.example` and `.env` with `VITE_API_BASE_URL=http://localhost:8080`; add `.env` (not `.env.example`) to `.gitignore`.
+- [x] **T3.** Decide + document token storage strategy (`localStorage` for `token`/`refreshToken`, replacing the ad hoc `sessionStorage` user object in `UserContext.jsx`).
+- [x] **T4.** Create `src/services/apiClient.js` — configured axios instance reading `import.meta.env.VITE_API_BASE_URL`, attaching `Authorization: Bearer <token>`, and centrally handling the standard error shape (`code`, `message`, `timestamp`, `path`, `fieldErrors`).
+- [x] **T5.** Add request/response interceptor for automatic `401` → `POST /api/auth/refresh` → retry flow (per the "Quick auth flow" section of `API_REFERENCE.md`).
+- [x] **T6.** Scaffold one service file per resource area: `authService.js`, `productsService.js`, `categoriesService.js`, `cartService.js`, `ordersService.js`, `paymentsService.js`, `blogService.js`, `mediaService.js`, `reviewsService.js`, `customersService.js`, `inventoryService.js`, `usersService.js`.
+- [x] **T7.** Create shared `<Spinner>` and `<ErrorMessage>` components and a global `<ErrorBoundary>` (per `.cursorrules`) for reuse across all async views.
 
 ### Phase 2 — Auth
 - [ ] **T8.** Rewrite `src/context/UserContext.jsx` to store the real `AuthResponse` shape (`token`, `refreshToken`, `username`, `email`, `roles`, `customerId`); expose `isAuthenticated`/`isAdmin` helpers derived from `roles`.
