@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useCart } from '../../context/CartContext';
+import { useCart, getUnitPrice } from '../../context/CartContext';
 import './Cart.css';
 
 const Cart = () => {
@@ -55,7 +55,7 @@ const Cart = () => {
               <div className="cart-item-details">
                 <h3 className="cart-item-name">{item.name}</h3>
                 <p className="cart-item-category">{item.category}</p>
-                <p className="cart-item-price">{item.price}</p>
+                <p className="cart-item-price">₹{getUnitPrice(item).toFixed(2)}</p>
               </div>
               <div className="cart-item-quantity">
                 <button 
@@ -74,7 +74,7 @@ const Cart = () => {
               </div>
               <div className="cart-item-total">
                 <p className="item-total-price">
-                  ${(parseFloat(item.price.replace('$', '')) * item.quantity).toFixed(2)}
+                  ₹{(getUnitPrice(item) * item.quantity).toFixed(2)}
                 </p>
               </div>
               <button 

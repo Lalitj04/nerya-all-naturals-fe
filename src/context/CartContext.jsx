@@ -2,6 +2,18 @@ import { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext();
 
+// Resilient numeric price extraction — tolerates both the real API's numeric
+// `sellingPrice`/`price` and legacy formatted strings like "$29.99".
+export const getUnitPrice = (item) => {
+  if (typeof item.sellingPrice === 'number') return item.sellingPrice;
+  if (typeof item.price === 'number') return item.price;
+  if (typeof item.price === 'string') {
+    const parsed = parseFloat(item.price.replace(/[^0-9.]/g, ''));
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+};
+
 export const useCart = () => {
   const context = useContext(CartContext);
   if (!context) {
@@ -74,8 +86,7 @@ export const CartProvider = ({ children }) => {
 
   const getTotalPrice = () => {
     return cartItems.reduce((total, item) => {
-      const price = parseFloat(item.price.replace('$', ''));
-      return total + (price * item.quantity);
+      return total + getUnitPrice(item) * item.quantity;
     }, 0);
   };
 

@@ -65,13 +65,13 @@ Execute these **one at a time, top to bottom** — the order respects dependenci
 - [x] **T14.** In `src/components/LandingPage/Header.jsx`, only render the `<Link to="/admin">Admin</Link>` nav item when `isAuthenticated && roles.includes('ROLE_ADMIN')`.
 
 ### Phase 3 — Products & Categories
-- [ ] **T15.** Create a `CategoriesContext`/shared hook fetching `GET /api/categories` (+ `GET /api/categories/parents`); remove the duplicated hardcoded category lists in `ProductsContext.jsx`, `data/products.js`, and `Admin.jsx`.
-- [ ] **T16.** Replace mock data in `src/context/ProductsContext.jsx` with `GET /api/products` (query params `q`, `categoryId`, `minPrice`, `maxPrice`, `inStock`, `page`, `size`, `sort`) and `GET /api/products/{id}`; add loading/error state; remove the `nerya_products` `localStorage` persistence.
-- [ ] **T17.** Update `src/components/ProductListing/ProductListing.jsx` to route by numeric `categoryId` (not string slugs), call the API, and add loading/error states.
-- [ ] **T18.** Add search/filter UI (keyword `q`, price range, `inStock` toggle) + pagination controls (consuming the `PagedResponse` envelope) to `ProductListing.jsx`.
-- [ ] **T19.** Rewrite `src/components/ProductDetail/ProductDetail.jsx` to use real `ProductResponse` fields (`images[]` gallery, `discountPercentage`/`price`/`sellingPrice`, `averageRating`/`totalReviews`, `tags`, `brand`, `weight`, `shortDescription`/`longDescription`); remove the fake tripled thumbnails, `$39.99`/`25% OFF`, and fabricated offer/delivery/warranty blocks.
-- [ ] **T20.** Add a product reviews section to `ProductDetail.jsx`: list via `GET /api/products/{productId}/reviews` (paged); create/edit/delete via `POST`/`PUT`/`DELETE /api/products/{productId}/reviews/me` for authenticated customers.
-- [ ] **T21.** Update `src/components/Products/Products.jsx` (landing carousel) to source categories from the API and remove the `console.log` on line 75.
+- [x] **T15.** Create a `CategoriesContext`/shared hook fetching `GET /api/categories` (+ `GET /api/categories/parents`); remove the duplicated hardcoded category lists in `ProductsContext.jsx`, `data/products.js`, and `Admin.jsx`.
+- [x] **T16.** Replace mock data in `src/context/ProductsContext.jsx` with `GET /api/products` (query params `q`, `categoryId`, `minPrice`, `maxPrice`, `inStock`, `page`, `size`, `sort`) and `GET /api/products/{id}`; add loading/error state; remove the `nerya_products` `localStorage` persistence.
+- [x] **T17.** Update `src/components/ProductListing/ProductListing.jsx` to route by numeric `categoryId` (not string slugs), call the API, and add loading/error states.
+- [x] **T18.** Add search/filter UI (keyword `q`, price range, `inStock` toggle) + pagination controls (consuming the `PagedResponse` envelope) to `ProductListing.jsx`.
+- [x] **T19.** Rewrite `src/components/ProductDetail/ProductDetail.jsx` to use real `ProductResponse` fields (`images[]` gallery, `discountPercentage`/`price`/`sellingPrice`, `averageRating`/`totalReviews`, `tags`, `brand`, `weight`, `shortDescription`/`longDescription`); remove the fake tripled thumbnails, `$39.99`/`25% OFF`, and fabricated offer/delivery/warranty blocks.
+- [x] **T20.** Add a product reviews section to `ProductDetail.jsx`: list via `GET /api/products/{productId}/reviews` (paged); create/edit/delete via `POST`/`PUT`/`DELETE /api/products/{productId}/reviews/me` for authenticated customers.
+- [x] **T21.** Update `src/components/Products/Products.jsx` (landing carousel) to source categories from the API and remove the `console.log` on line 75.
 
 ### Phase 4 — Cart
 - [ ] **T22.** Rewrite `src/context/CartContext.jsx` onto `/api/cart`: `GET /api/cart` on load/login, `POST /api/cart/items` (add/merge), `PUT /api/cart/items/{productId}` (set qty, 0 removes), `DELETE /api/cart/items/{productId}`, `DELETE /api/cart` (clear). Use numeric `unitPrice`/`lineTotal`/`grandTotal` from `CartResponse` — remove all `item.price.replace('$','')` parsing.

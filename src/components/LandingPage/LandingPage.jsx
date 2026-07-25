@@ -4,47 +4,31 @@ import { ImageTextSection } from '../ImageTextSection';
 import { Products } from '../Products';
 import { Blog } from '../Blog';
 import { blogs } from '../../data/blogs';
+import { useCategories } from '../../context/CategoriesContext';
 import productImage1 from '../../assets/images/products/product-placeholder-1.svg';
 import productImage2 from '../../assets/images/products/product-placeholder-2.svg';
 import productImage3 from '../../assets/images/products/product-placeholder-3.svg';
 import './LandingPage.css';
 
-const LandingPage = () => {
-  const categories = [
-    {
-      name: 'Skincare',
-      description: 'Nourish your skin with our premium natural skincare products. Made with organic ingredients for healthy, glowing skin.',
-      image: productImage1,
-      category: 'skincare'
-    },
-    {
-      name: 'Haircare',
-      description: 'Transform your hair with natural haircare products. Free from harsh chemicals, full of natural goodness.',
-      image: productImage2,
-      category: 'haircare'
-    },
-    {
-      name: 'Edible Oils',
-      description: 'Pure, cold-pressed edible oils for your wellness journey. Rich in nutrients and natural flavors.',
-      image: productImage3,
-      category: 'edible-oils'
-    },
-    {
-      name: 'Body Care',
-      description: 'Indulge in holistic body care essentials. Pamper yourself with our natural body care collection.',
-      image: productImage1,
-      category: 'body-care'
-    }
-  ];
+const CATEGORY_FALLBACK_IMAGE = productImage1;
 
+const LandingPage = () => {
+  const { categories, loading, error } = useCategories();
+
+  const categoryCards = categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    description: c.description || 'Explore our natural collection.',
+    image: c.thumbnailUrl || c.imageUrl || CATEGORY_FALLBACK_IMAGE,
+  }));
 
   return (
     <main className="landing-page">
       <Hero />
-      
+
       <Features />
-      
-      <Products products={categories} />
+
+      <Products products={categoryCards} loading={loading} error={error} />
       
       <ImageTextSection
         imageUrl={productImage1}

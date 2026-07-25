@@ -1,110 +1,137 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useProducts } from '../../context/ProductsContext';
+import { useCategories } from '../../context/CategoriesContext';
+import { Spinner, ErrorMessage } from '../common';
 import './Admin.css';
 
-const CATEGORIES = [
-  { value: 'skincare', label: 'Skincare' },
-  { value: 'haircare', label: 'Haircare' },
-  { value: 'edible-oils', label: 'Edible Oils' },
-  { value: 'body-care', label: 'Body Care' },
-];
+const emptyForm = {
+  name: '',
+  sku: '',
+  shortDescription: '',
+  price: '',
+  sellingPrice: '',
+  categoryId: '',
+  quantity: 0,
+};
 
 const Admin = () => {
-  const {
-    products,
-    addProduct,
-    updateProduct,
-    deleteProduct,
-    updateInventory,
-    getCategoryTitle,
-  } = useProducts();
+  const { addProduct, updateProduct, deleteProduct, getAllProductsAdmin } =
+    useProducts();
+  const { categories, getCategoryName } = useCategories();
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
 
   const [activeTab, setActiveTab] = useState('products');
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    price: '',
-    image: '',
-    category: 'skincare',
-    inventory: 99,
-  });
+  const [form, setForm] = useState(emptyForm);
   const [inventoryInputs, setInventoryInputs] = useState({});
 
+  const loadProducts = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    getAllProductsAdmin()
+      .then((data) => setProducts(Array.isArray(data) ? data : data.content || []))
+      .catch((err) => setError(err.apiError || { message: 'Failed to load products' }))
+      .finally(() => setLoading(false));
+  }, [getAllProductsAdmin]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
   const resetForm = () => {
-    setForm({
-      name: '',
-      description: '',
-      price: '',
-      image: '',
-      category: 'skincare',
-      inventory: 99,
-    });
+    setForm(emptyForm);
     setEditingId(null);
     setShowProductForm(false);
+    setSaveError(null);
   };
 
   const handleEdit = (product) => {
     setForm({
-      name: product.name,
-      description: product.description || '',
-      price: (product.price || '').replace('$', ''),
-      image: typeof product.image === 'string' ? product.image : '',
-      category: product.category || 'skincare',
-      inventory: product.inventory ?? 99,
+      name: product.name || '',
+      sku: product.sku || '',
+      shortDescription: product.shortDescription || '',
+      price: product.price ?? '',
+      sellingPrice: product.sellingPrice ?? '',
+      categoryId: product.categoryId ?? '',
+      quantity: product.quantity ?? 0,
     });
     setEditingId(product.id);
     setShowProductForm(true);
+    setSaveError(null);
   };
 
-  const handleSubmit = (e) => {
+  const buildPayload = () => ({
+    name: form.name.trim(),
+    sku: form.sku.trim(),
+    shortDescription: form.shortDescription.trim(),
+    price: Number(form.price) || 0,
+    sellingPrice: Number(form.sellingPrice) || 0,
+    categoryId: Number(form.categoryId),
+    quantity: Number(form.quantity) || 0,
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const priceVal = form.price.trim();
-    const price = priceVal.startsWith('$') ? priceVal : `$${priceVal}`;
-    if (editingId) {
-      const updates = {
-        name: form.name.trim(),
-        description: form.description.trim(),
-        price,
-        category: form.category,
-        inventory: Number(form.inventory) || 0,
-      };
-      if (form.image.trim()) updates.image = form.image.trim();
-      updateProduct(editingId, updates);
-    } else {
-      addProduct({
-        name: form.name.trim(),
-        description: form.description.trim(),
-        price,
-        image: form.image.trim() || undefined,
-        category: form.category,
-        inventory: Number(form.inventory) || 0,
-      });
+    setSaveError(null);
+    try {
+      const payload = buildPayload();
+      if (editingId) {
+        await updateProduct(editingId, payload);
+      } else {
+        await addProduct(payload);
+      }
+      resetForm();
+      loadProducts();
+    } catch (err) {
+      setSaveError(err.apiError || { message: 'Failed to save product' });
     }
-    resetForm();
+  };
+
+  const handleDelete = async (product) => {
+    if (!window.confirm(`Delete "${product.name}"?`)) return;
+    try {
+      await deleteProduct(product.id);
+      loadProducts();
+    } catch (err) {
+      setSaveError(err.apiError || { message: 'Failed to delete product' });
+    }
   };
 
   const handleInventoryChange = (productId, value) => {
     setInventoryInputs((prev) => ({ ...prev, [productId]: value }));
   };
 
-  const handleInventorySave = (productId) => {
-    const val = inventoryInputs[productId];
+  const handleInventorySave = async (product) => {
+    const val = inventoryInputs[product.id];
     if (val === undefined) return;
     const num = parseInt(val, 10);
-    if (!Number.isNaN(num) && num >= 0) {
-      updateInventory(productId, num);
+    if (Number.isNaN(num) || num < 0) return;
+    try {
+      await updateProduct(product.id, {
+        name: product.name,
+        sku: product.sku,
+        shortDescription: product.shortDescription,
+        price: product.price,
+        sellingPrice: product.sellingPrice,
+        categoryId: product.categoryId,
+        quantity: num,
+      });
       setInventoryInputs((prev) => {
         const next = { ...prev };
-        delete next[productId];
+        delete next[product.id];
         return next;
       });
+      loadProducts();
+    } catch (err) {
+      setSaveError(err.apiError || { message: 'Failed to update inventory' });
     }
   };
-
-  const productImage = (p) => p.image?.default ?? p.image;
 
   return (
     <div className="admin-page">
@@ -131,7 +158,11 @@ const Admin = () => {
         </button>
       </div>
 
-      {activeTab === 'products' && (
+      {saveError && <ErrorMessage error={saveError} />}
+      {loading && <Spinner label="Loading products…" />}
+      {!loading && error && <ErrorMessage error={error} onRetry={loadProducts} />}
+
+      {!loading && !error && activeTab === 'products' && (
         <section className="admin-section">
           <div className="admin-section-header">
             <h2>All Products</h2>
@@ -160,51 +191,75 @@ const Admin = () => {
                 />
               </div>
               <div className="form-row">
-                <label>Description</label>
+                <label>SKU</label>
+                <input
+                  value={form.sku}
+                  onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))}
+                  required
+                  placeholder="LAV-001"
+                />
+              </div>
+              <div className="form-row">
+                <label>Short description</label>
                 <textarea
-                  value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  value={form.shortDescription}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, shortDescription: e.target.value }))
+                  }
                   placeholder="Short description"
                   rows={2}
                 />
               </div>
               <div className="form-row">
-                <label>Price ($)</label>
+                <label>Price (₹)</label>
                 <input
-                  type="text"
+                  type="number"
+                  min={0}
+                  step="0.01"
                   value={form.price}
                   onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                  placeholder="29.99"
                   required
                 />
               </div>
               <div className="form-row">
-                <label>Image URL</label>
+                <label>Selling price (₹)</label>
                 <input
-                  type="url"
-                  value={form.image}
-                  onChange={(e) => setForm((f) => ({ ...f, image: e.target.value }))}
-                  placeholder="https://..."
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={form.sellingPrice}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, sellingPrice: e.target.value }))
+                  }
+                  required
                 />
               </div>
               <div className="form-row">
                 <label>Category</label>
                 <select
-                  value={form.category}
-                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                  value={form.categoryId}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, categoryId: e.target.value }))
+                  }
+                  required
                 >
-                  {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
+                  <option value="">Select a category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
               </div>
               <div className="form-row">
-                <label>Initial inventory</label>
+                <label>Quantity</label>
                 <input
                   type="number"
                   min={0}
-                  value={form.inventory}
-                  onChange={(e) => setForm((f) => ({ ...f, inventory: e.target.value }))}
+                  value={form.quantity}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, quantity: e.target.value }))
+                  }
                 />
               </div>
               <div className="form-actions">
@@ -226,7 +281,7 @@ const Admin = () => {
                   <th>Name</th>
                   <th>Category</th>
                   <th>Price</th>
-                  <th>Inventory</th>
+                  <th>Quantity</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -235,17 +290,17 @@ const Admin = () => {
                   <tr key={p.id}>
                     <td>
                       <div className="admin-thumb">
-                        {productImage(p) ? (
-                          <img src={productImage(p)} alt={p.name} />
+                        {p.primaryImageUrl ? (
+                          <img src={p.primaryImageUrl} alt={p.name} />
                         ) : (
                           <span>—</span>
                         )}
                       </div>
                     </td>
                     <td>{p.name}</td>
-                    <td>{getCategoryTitle(p.category)}</td>
-                    <td>{p.price}</td>
-                    <td>{p.inventory ?? 0}</td>
+                    <td>{p.categoryName || getCategoryName(p.categoryId)}</td>
+                    <td>₹{Number(p.sellingPrice).toFixed(2)}</td>
+                    <td>{p.quantity ?? 0}</td>
                     <td>
                       <button type="button" className="admin-btn small" onClick={() => handleEdit(p)}>
                         Edit
@@ -253,9 +308,7 @@ const Admin = () => {
                       <button
                         type="button"
                         className="admin-btn small danger"
-                        onClick={() => {
-                          if (window.confirm(`Delete "${p.name}"?`)) deleteProduct(p.id);
-                        }}
+                        onClick={() => handleDelete(p)}
                       >
                         Delete
                       </button>
@@ -268,7 +321,7 @@ const Admin = () => {
         </section>
       )}
 
-      {activeTab === 'inventory' && (
+      {!loading && !error && activeTab === 'inventory' && (
         <section className="admin-section">
           <h2>Inventory</h2>
           <p className="admin-section-desc">Update stock quantity for each product.</p>
@@ -287,14 +340,14 @@ const Admin = () => {
                 {products.map((p) => (
                   <tr key={p.id}>
                     <td>{p.name}</td>
-                    <td>{getCategoryTitle(p.category)}</td>
-                    <td>{p.inventory ?? 0}</td>
+                    <td>{p.categoryName || getCategoryName(p.categoryId)}</td>
+                    <td>{p.quantity ?? 0}</td>
                     <td>
                       <input
                         type="number"
                         min={0}
                         className="admin-inventory-input"
-                        value={inventoryInputs[p.id] ?? p.inventory ?? ''}
+                        value={inventoryInputs[p.id] ?? p.quantity ?? ''}
                         onChange={(e) => handleInventoryChange(p.id, e.target.value)}
                       />
                     </td>
@@ -302,7 +355,7 @@ const Admin = () => {
                       <button
                         type="button"
                         className="admin-btn small primary"
-                        onClick={() => handleInventorySave(p.id)}
+                        onClick={() => handleInventorySave(p)}
                       >
                         Update
                       </button>

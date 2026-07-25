@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { Spinner, ErrorMessage } from '../common';
 import './Products.css';
 
-const Products = ({ products = [] }) => {
+const Products = ({ products = [], loading = false, error = null }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollContainerRef = useRef(null);
   const navigate = useNavigate();
@@ -54,6 +55,11 @@ const Products = ({ products = [] }) => {
         <p className="products-subtitle">Explore our natural product categories</p>
       </div>
 
+      {loading && <Spinner label="Loading categories…" />}
+      {!loading && error && <ErrorMessage error={error} />}
+
+      {!loading && !error && (
+      <>
       <div className="products-container">
         <button 
           className="scroll-button scroll-left" 
@@ -68,11 +74,11 @@ const Products = ({ products = [] }) => {
           ref={scrollContainerRef}
           onScroll={handleScrollUpdate}
         >
-          {products.map((product, index) => (
-            <div 
-              key={index} 
+          {products.map((product) => (
+            <div
+              key={product.id}
               className="product-card"
-              onClick={() => console.log('Product clicked:', product.name)}
+              onClick={() => navigate(`/products/${product.id}`)}
             >
               <div className="product-image">
                 <img src={product.image} alt={product.name} />
@@ -80,19 +86,15 @@ const Products = ({ products = [] }) => {
               <div className="product-info">
                 <h3 className="product-name">{product.name}</h3>
                 <p className="product-description">{product.description}</p>
-                {product.price ? (
-                  <p className="product-price">{product.price}</p>
-                ) : (
-                  <button 
-                    className="product-explore-button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/products/${product.category || 'all'}`);
-                    }}
-                  >
-                    Explore
-                  </button>
-                )}
+                <button
+                  className="product-explore-button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/products/${product.id}`);
+                  }}
+                >
+                  Explore
+                </button>
               </div>
             </div>
           ))}
@@ -108,15 +110,17 @@ const Products = ({ products = [] }) => {
       </div>
 
       <div className="scroll-dots">
-        {products.map((_, index) => (
+        {products.map((product, index) => (
           <button
-            key={index}
+            key={product.id}
             className={`dot ${index === currentIndex ? 'active' : ''}`}
             onClick={() => handleDotClick(index)}
-            aria-label={`Go to product ${index + 1}`}
+            aria-label={`Go to category ${index + 1}`}
           />
         ))}
       </div>
+      </>
+      )}
     </section>
   );
 };
@@ -124,12 +128,14 @@ const Products = ({ products = [] }) => {
 Products.propTypes = {
   products: PropTypes.arrayOf(
     PropTypes.shape({
+      id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
       name: PropTypes.string.isRequired,
-      description: PropTypes.string.isRequired,
-      price: PropTypes.string.isRequired,
-      image: PropTypes.string.isRequired
+      description: PropTypes.string,
+      image: PropTypes.string,
     })
-  )
+  ),
+  loading: PropTypes.bool,
+  error: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
 };
 
 export { Products };

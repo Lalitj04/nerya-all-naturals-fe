@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { UserProvider } from './context/UserContext';
 import { CartProvider } from './context/CartContext';
 import { ProductsProvider } from './context/ProductsContext';
+import { CategoriesProvider } from './context/CategoriesContext';
 import { Header } from './components/LandingPage/Header';
 import { Footer } from './components/LandingPage/Footer';
 import { LandingPage } from './components/LandingPage';
@@ -20,6 +21,7 @@ const App = () => {
   return (
     <UserProvider>
       <CartProvider>
+        <CategoriesProvider>
         <ProductsProvider>
           <Router>
             <div className="app">
@@ -27,7 +29,7 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/products/:category" element={<ProductListing />} />
+                <Route path="/products/:categoryId" element={<ProductListing />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route
@@ -46,6 +48,7 @@ const App = () => {
             </div>
           </Router>
         </ProductsProvider>
+        </CategoriesProvider>
       </CartProvider>
     </UserProvider>
   );

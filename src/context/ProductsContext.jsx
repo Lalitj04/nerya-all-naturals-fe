@@ -1,37 +1,20 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { products as initialProductsList } from '../data/products';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+} from 'react';
+import PropTypes from 'prop-types';
+import * as productsService from '../services/productsService';
 
-const STORAGE_KEY = 'nerya_products';
-
-const getInitialProducts = () => {
-  return initialProductsList.map((p) => ({
-    ...p,
-    inventory: typeof p.inventory === 'number' ? p.inventory : 99,
-  }));
-};
-
-const loadFromStorage = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-};
-
-const saveToStorage = (products) => {
-  try {
-    const toSave = products.map((p) => ({
-      ...p,
-      image: typeof p.image === 'string' ? p.image : (p.image?.default ?? p.image),
-    }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-  } catch (e) {
-    console.error('Failed to save products', e);
-  }
-};
-
+/**
+ * Catalog products backed by the real API (T16).
+ * - `fetchProducts(params)` hits `GET /api/products` (q/categoryId/minPrice/
+ *   maxPrice/inStock/page/size/sort) and stores the `PagedResponse` envelope.
+ * - `getProductById(id)` hits `GET /api/products/{id}`.
+ * - Admin CRUD wrappers call the `/api/products/admin` endpoints.
+ * No more mock data or `localStorage` persistence.
+ */
 const ProductsContext = createContext();
 
 export const useProducts = () => {
@@ -40,84 +23,78 @@ export const useProducts = () => {
   return ctx;
 };
 
-export const ProductsProvider = ({ children }) => {
-  const [products, setProducts] = useState(() => {
-    const stored = loadFromStorage();
-    if (stored && Array.isArray(stored) && stored.length > 0) return stored;
-    const withInventory = getInitialProducts();
-    saveToStorage(withInventory);
-    return withInventory;
-  });
+const emptyPage = {
+  content: [],
+  page: 0,
+  size: 20,
+  totalElements: 0,
+  totalPages: 0,
+  last: true,
+};
 
-  useEffect(() => {
-    saveToStorage(products);
-  }, [products]);
+export const ProductsProvider = ({ children }) => {
+  const [page, setPage] = useState(emptyPage);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const fetchProducts = useCallback(async (params = {}) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await productsService.getProducts(params);
+      // The backend returns a PagedResponse envelope; tolerate a bare array too.
+      const normalized = Array.isArray(data)
+        ? { ...emptyPage, content: data, totalElements: data.length }
+        : data;
+      setPage(normalized);
+      return normalized;
+    } catch (err) {
+      const apiError = err.apiError || { message: 'Failed to load products' };
+      setError(apiError);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const getProductById = useCallback(
-    (id) => products.find((p) => p.id === parseInt(id, 10)),
-    [products]
+    (id) => productsService.getProduct(id),
+    []
   );
 
-  const getProductsByCategory = useCallback(
-    (category) => products.filter((p) => p.category === category),
-    [products]
+  // --- Admin CRUD (used by the Admin panel until its Phase 7 rewrite) ---
+  const addProduct = useCallback((payload) => productsService.createProduct(payload), []);
+
+  const updateProduct = useCallback(
+    (id, payload) => productsService.updateProduct(id, payload),
+    []
   );
 
-  const getCategoryTitle = useCallback((category) => {
-    const titles = {
-      skincare: 'Skincare Products',
-      haircare: 'Haircare Products',
-      'edible-oils': 'Edible Oils',
-      'body-care': 'Body Care Products',
-    };
-    return titles[category] || 'Products';
-  }, []);
+  const deleteProduct = useCallback((id) => productsService.deleteProduct(id), []);
 
-  const addProduct = useCallback((product) => {
-    const nextId =
-      products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
-    setProducts((prev) => [
-      ...prev,
-      {
-        ...product,
-        id: nextId,
-        inventory: typeof product.inventory === 'number' ? product.inventory : 0,
-      },
-    ]);
-  }, [products.length]);
-
-  const updateProduct = useCallback((id, updates) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === parseInt(id, 10) ? { ...p, ...updates } : p))
-    );
-  }, []);
-
-  const deleteProduct = useCallback((id) => {
-    setProducts((prev) => prev.filter((p) => p.id !== parseInt(id, 10)));
-  }, []);
-
-  const updateInventory = useCallback((productId, quantity) => {
-    const num = parseInt(quantity, 10);
-    if (Number.isNaN(num) || num < 0) return;
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === parseInt(productId, 10) ? { ...p, inventory: num } : p
-      )
-    );
-  }, []);
+  const getAllProductsAdmin = useCallback(
+    (params) => productsService.getAllProductsAdmin(params),
+    []
+  );
 
   const value = {
-    products,
+    products: page.content,
+    pageInfo: page,
+    loading,
+    error,
+    fetchProducts,
     getProductById,
-    getProductsByCategory,
-    getCategoryTitle,
     addProduct,
     updateProduct,
     deleteProduct,
-    updateInventory,
+    getAllProductsAdmin,
   };
 
   return (
     <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>
   );
+};
+
+ProductsProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };
