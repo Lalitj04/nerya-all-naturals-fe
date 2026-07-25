@@ -56,13 +56,13 @@ Execute these **one at a time, top to bottom** — the order respects dependenci
 - [x] **T7.** Create shared `<Spinner>` and `<ErrorMessage>` components and a global `<ErrorBoundary>` (per `.cursorrules`) for reuse across all async views.
 
 ### Phase 2 — Auth
-- [ ] **T8.** Rewrite `src/context/UserContext.jsx` to store the real `AuthResponse` shape (`token`, `refreshToken`, `username`, `email`, `roles`, `customerId`); expose `isAuthenticated`/`isAdmin` helpers derived from `roles`.
-- [ ] **T9.** Wire `src/components/Auth/Login.jsx` to `POST /api/auth/login` (`{ usernameOrEmail, password }`); handle the plain-text `401` body and the `429` rate-limit JSON body.
-- [ ] **T10.** Wire `src/components/Auth/Signup.jsx` to `POST /api/auth/register` (`{ username, email, password, firstName, lastName, phoneNumber }`); change password validation from `< 6` to `min 8`; split `name` into `firstName`/`lastName` and add the missing `username` field.
-- [ ] **T11.** Implement `POST /api/auth/logout` (with stored `refreshToken`) on the Header logout button, then clear local auth state.
-- [ ] **T12.** Implement `POST /api/auth/refresh` (used by T5's interceptor) and validate existing token on app load via `GET /api/auth/validate`.
-- [ ] **T13.** Add `ProtectedRoute` + `AdminRoute` wrapper components and apply to `/admin`, checkout, profile, and order routes.
-- [ ] **T14.** In `src/components/LandingPage/Header.jsx`, only render the `<Link to="/admin">Admin</Link>` nav item when `isAuthenticated && roles.includes('ROLE_ADMIN')`.
+- [x] **T8.** Rewrite `src/context/UserContext.jsx` to store the real `AuthResponse` shape (`token`, `refreshToken`, `username`, `email`, `roles`, `customerId`); expose `isAuthenticated`/`isAdmin` helpers derived from `roles`.
+- [x] **T9.** Wire `src/components/Auth/Login.jsx` to `POST /api/auth/login` (`{ usernameOrEmail, password }`); handle the plain-text `401` body and the `429` rate-limit JSON body.
+- [x] **T10.** Wire `src/components/Auth/Signup.jsx` to `POST /api/auth/register` (`{ username, email, password, firstName, lastName, phoneNumber }`); change password validation from `< 6` to `min 8`; split `name` into `firstName`/`lastName` and add the missing `username` field.
+- [x] **T11.** Implement `POST /api/auth/logout` (with stored `refreshToken`) on the Header logout button, then clear local auth state.
+- [x] **T12.** Implement `POST /api/auth/refresh` (used by T5's interceptor) and validate existing token on app load via `GET /api/auth/validate`.
+- [x] **T13.** Add `ProtectedRoute` + `AdminRoute` wrapper components and apply to `/admin` (checkout/profile/order routes don't exist yet — added in later phases).
+- [x] **T14.** In `src/components/LandingPage/Header.jsx`, only render the `<Link to="/admin">Admin</Link>` nav item when `isAuthenticated && roles.includes('ROLE_ADMIN')`.
 
 ### Phase 3 — Products & Categories
 - [ ] **T15.** Create a `CategoriesContext`/shared hook fetching `GET /api/categories` (+ `GET /api/categories/parents`); remove the duplicated hardcoded category lists in `ProductsContext.jsx`, `data/products.js`, and `Admin.jsx`.

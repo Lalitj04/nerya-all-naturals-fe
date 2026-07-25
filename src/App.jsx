@@ -12,6 +12,7 @@ import { ProductDetail } from './components/ProductDetail';
 import { Cart } from './components/Cart';
 import { Admin } from './components/Admin';
 import { Login, Signup } from './components/Auth';
+import { AdminRoute } from './components/common';
 import { blogs } from './data/blogs';
 import './App.css';
 
@@ -29,7 +30,14 @@ const App = () => {
                 <Route path="/products/:category" element={<ProductListing />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/cart" element={<Cart />} />
-                <Route path="/admin" element={<Admin />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminRoute>
+                      <Admin />
+                    </AdminRoute>
+                  }
+                />
                 <Route path="/blog/:id" element={<BlogDetail blogs={blogs} />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />

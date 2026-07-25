@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
+import * as authService from '../services/authService';
+import { getToken, getRefreshToken, setTokens, clearTokens } from '../services/tokenStorage';
 
 const UserContext = createContext();
 
@@ -10,55 +13,102 @@ export const useUser = () => {
   return context;
 };
 
+const AUTH_KEY = 'nerya_auth';
+
+// AuthResponse shape from the backend: token, refreshToken, username, email, roles, customerId
+const loadAuth = () => {
+  const saved = localStorage.getItem(AUTH_KEY);
+  if (!saved) return null;
+  try {
+    return JSON.parse(saved);
+  } catch {
+    localStorage.removeItem(AUTH_KEY);
+    return null;
+  }
+};
+
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [auth, setAuth] = useState(loadAuth);
   const [loading, setLoading] = useState(true);
 
-  // Load user from sessionStorage on mount
-  useEffect(() => {
-    const savedUser = sessionStorage.getItem('user');
-    if (savedUser) {
+  const persistAuth = (authData) => {
+    setAuth(authData);
+    if (authData) {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authData));
+    } else {
+      localStorage.removeItem(AUTH_KEY);
+    }
+  };
+
+  const login = (authResponse) => {
+    setTokens({ token: authResponse.token, refreshToken: authResponse.refreshToken });
+    persistAuth(authResponse);
+  };
+
+  const logout = useCallback(async () => {
+    const refreshToken = getRefreshToken();
+    if (refreshToken) {
       try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error('Error parsing user data:', error);
-        sessionStorage.removeItem('user');
+        await authService.logout(refreshToken);
+      } catch {
+        // best-effort; clear local state regardless
       }
     }
-    setLoading(false);
+    clearTokens();
+    persistAuth(null);
   }, []);
 
-  // Save user to sessionStorage whenever it changes
-  useEffect(() => {
-    if (user) {
-      sessionStorage.setItem('user', JSON.stringify(user));
-    } else {
-      sessionStorage.removeItem('user');
-    }
-  }, [user]);
-
-  const login = (userData) => {
-    setUser(userData);
-  };
-
-  const logout = () => {
-    setUser(null);
-    sessionStorage.removeItem('user');
-  };
-
   const updateUser = (userData) => {
-    setUser((prev) => ({ ...prev, ...userData }));
+    setAuth((prev) => {
+      const next = prev ? { ...prev, ...userData } : userData;
+      localStorage.setItem(AUTH_KEY, JSON.stringify(next));
+      return next;
+    });
   };
+
+  // Validate any existing token on app load; force logout if invalid.
+  useEffect(() => {
+    const token = getToken();
+    if (!token || !auth) {
+      setLoading(false);
+      return;
+    }
+    authService
+      .validate()
+      .catch(() => {
+        clearTokens();
+        persistAuth(null);
+      })
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // React to forced logout dispatched by the apiClient refresh-failure path.
+  useEffect(() => {
+    const handleForcedLogout = () => {
+      clearTokens();
+      persistAuth(null);
+    };
+    window.addEventListener('auth:logout', handleForcedLogout);
+    return () => window.removeEventListener('auth:logout', handleForcedLogout);
+  }, []);
+
+  const roles = auth?.roles || [];
 
   const value = {
-    user,
+    user: auth,
     loading,
     login,
     logout,
     updateUser,
-    isAuthenticated: !!user
+    isAuthenticated: !!auth,
+    isAdmin: roles.includes('ROLE_ADMIN'),
+    roles,
   };
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 };
 
+UserProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};

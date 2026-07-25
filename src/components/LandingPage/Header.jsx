@@ -5,7 +5,7 @@ import logoImage from '../../assets/images/logo/nerya_logo_bg.png';
 import './Header.css';
 
 const Header = () => {
-  const { user, logout, isAuthenticated } = useUser();
+  const { user, logout, isAuthenticated, isAdmin } = useUser();
   const { getTotalItems } = useCart();
 
   return (
@@ -21,7 +21,7 @@ const Header = () => {
           <li><Link to="/about">About</Link></li>
           <li><a href="#products">Products</a></li>
           <li><a href="#contact">Contact</a></li>
-          <li><Link to="/admin">Admin</Link></li>
+          {isAdmin && <li><Link to="/admin">Admin</Link></li>}
         </ul>
         <div className="header-actions">
           <Link to="/cart" className="cart-icon-container">
@@ -34,15 +34,11 @@ const Header = () => {
             {isAuthenticated ? (
               <div className="user-info">
                 <div className="user-avatar">
-                  {user?.avatar ? (
-                    <img src={user.avatar} alt={user.name} />
-                  ) : (
-                    <div className="avatar-placeholder">
-                      {user?.name?.charAt(0).toUpperCase() || 'U'}
-                    </div>
-                  )}
+                  <div className="avatar-placeholder">
+                    {user?.username?.charAt(0).toUpperCase() || 'U'}
+                  </div>
                 </div>
-                <span className="user-name">{user?.name}</span>
+                <span className="user-name">{user?.username}</span>
                 <button className="logout-button" onClick={logout}>
                   Logout
                 </button>

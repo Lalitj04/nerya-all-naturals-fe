@@ -1,39 +1,32 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
+import * as authService from '../../services/authService';
+import { ErrorMessage } from '../common';
 import './Auth.css';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
+  const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const { login } = useUser();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError(null);
     setLoading(true);
 
-    // Simulate API call - replace with actual API call
-    setTimeout(() => {
-      // Mock validation
-      if (email && password) {
-        // Mock user data
-        const userData = {
-          id: '1',
-          name: email.split('@')[0],
-          email: email,
-          avatar: null // You can add avatar URL here
-        };
-        login(userData);
-        navigate('/');
-      } else {
-        setError('Please enter both email and password');
-      }
+    try {
+      const authResponse = await authService.login(usernameOrEmail, password);
+      login(authResponse);
+      navigate('/');
+    } catch (err) {
+      setError(err.apiError || 'Login failed. Please try again.');
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (
@@ -42,17 +35,17 @@ const Login = () => {
         <h2 className="auth-title">Welcome Back</h2>
         <p className="auth-subtitle">Login to your account</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        <ErrorMessage error={error} />
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-field">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="usernameOrEmail">Username or Email</label>
             <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              type="text"
+              id="usernameOrEmail"
+              value={usernameOrEmail}
+              onChange={(e) => setUsernameOrEmail(e.target.value)}
+              placeholder="Enter your username or email"
               required
             />
           </div>
@@ -86,4 +79,3 @@ const Login = () => {
 };
 
 export { Login };
-

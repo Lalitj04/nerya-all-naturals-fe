@@ -1,53 +1,54 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
+import * as authService from '../../services/authService';
+import { ErrorMessage } from '../common';
 import './Auth.css';
 
 const Signup = () => {
-  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const { login } = useUser();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
+    setError(null);
 
-    // Validation
     if (password !== confirmPassword) {
       setError('Passwords do not match');
-      setLoading(false);
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
-      setLoading(false);
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
 
-    // Simulate API call - replace with actual API call
-    setTimeout(() => {
-      if (name && email && password) {
-        // Mock user data
-        const userData = {
-          id: Date.now().toString(),
-          name: name,
-          email: email,
-          avatar: null // You can add avatar URL here
-        };
-        login(userData);
-        navigate('/');
-      } else {
-        setError('Please fill all fields');
-      }
+    setLoading(true);
+    try {
+      const authResponse = await authService.register({
+        username,
+        email,
+        password,
+        firstName,
+        lastName,
+        phoneNumber,
+      });
+      login(authResponse);
+      navigate('/');
+    } catch (err) {
+      setError(err.apiError || 'Sign up failed. Please try again.');
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (
@@ -56,17 +57,41 @@ const Signup = () => {
         <h2 className="auth-title">Create Account</h2>
         <p className="auth-subtitle">Sign up to get started</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        <ErrorMessage error={error} />
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-field">
-            <label htmlFor="name">Name</label>
+            <label htmlFor="username">Username</label>
             <input
               type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Choose a username"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="firstName">First Name</label>
+            <input
+              type="text"
+              id="firstName"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Enter your first name"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="lastName">Last Name</label>
+            <input
+              type="text"
+              id="lastName"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Enter your last name"
               required
             />
           </div>
@@ -84,13 +109,25 @@ const Signup = () => {
           </div>
 
           <div className="auth-field">
+            <label htmlFor="phoneNumber">Phone Number</label>
+            <input
+              type="tel"
+              id="phoneNumber"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder="Enter your phone number"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
             <label htmlFor="password">Password</label>
             <input
               type="password"
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder="Enter your password (min. 8 characters)"
               required
             />
           </div>
@@ -124,4 +161,3 @@ const Signup = () => {
 };
 
 export { Signup };
-
