@@ -1,23 +1,46 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart, getUnitPrice } from '../../context/CartContext';
+import { useUser } from '../../context/UserContext';
+import { Spinner, ErrorMessage } from '../common';
 import './Cart.css';
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice } = useCart();
+  const { cartItems, loading, removeFromCart, updateQuantity, clearCart, getTotalPrice } =
+    useCart();
+  const { isAuthenticated } = useUser();
+  const [actionError, setActionError] = useState(null);
 
-  const handleQuantityChange = (productId, delta) => {
-    const item = cartItems.find(item => item.id === productId);
-    if (item) {
-      updateQuantity(productId, item.quantity + delta);
+  const runAction = async (fn) => {
+    setActionError(null);
+    try {
+      await fn();
+    } catch (err) {
+      setActionError(err.apiError || err);
     }
   };
 
-  const handleCheckout = () => {
-    alert('Thank you for your order! Checkout functionality will be implemented soon.');
-    clearCart();
-    navigate('/');
+  const handleQuantityChange = (productId, delta) => {
+    const item = cartItems.find((it) => it.id === productId);
+    if (item) runAction(() => updateQuantity(productId, item.quantity + delta));
   };
+
+  const handleCheckout = () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: '/checkout' } });
+      return;
+    }
+    navigate('/checkout');
+  };
+
+  if (loading) {
+    return (
+      <div className="cart-page">
+        <Spinner fullPage label="Loading your cart…" />
+      </div>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -25,7 +48,7 @@ const Cart = () => {
         <div className="cart-empty">
           <div className="empty-cart-icon">🛒</div>
           <h2>Your cart is empty</h2>
-          <p>Looks like you haven't added anything to your cart yet.</p>
+          <p>Looks like you haven&apos;t added anything to your cart yet.</p>
           <button onClick={() => navigate('/')} className="shop-now-button">
             Shop Now
           </button>
@@ -40,10 +63,12 @@ const Cart = () => {
         {/* Cart Header */}
         <div className="cart-header">
           <h1 className="cart-title">Shopping Cart</h1>
-          <button onClick={clearCart} className="clear-cart-button">
+          <button onClick={() => runAction(clearCart)} className="clear-cart-button">
             Clear Cart
           </button>
         </div>
+
+        {actionError && <ErrorMessage error={actionError} />}
 
         {/* Cart Items */}
         <div className="cart-items">
@@ -58,15 +83,15 @@ const Cart = () => {
                 <p className="cart-item-price">₹{getUnitPrice(item).toFixed(2)}</p>
               </div>
               <div className="cart-item-quantity">
-                <button 
-                  className="quantity-btn" 
+                <button
+                  className="quantity-btn"
                   onClick={() => handleQuantityChange(item.id, -1)}
                 >
                   -
                 </button>
                 <span className="quantity-value">{item.quantity}</span>
-                <button 
-                  className="quantity-btn" 
+                <button
+                  className="quantity-btn"
                   onClick={() => handleQuantityChange(item.id, 1)}
                 >
                   +
@@ -77,9 +102,9 @@ const Cart = () => {
                   ₹{(getUnitPrice(item) * item.quantity).toFixed(2)}
                 </p>
               </div>
-              <button 
+              <button
                 className="remove-item-button"
-                onClick={() => removeFromCart(item.id)}
+                onClick={() => runAction(() => removeFromCart(item.id))}
                 aria-label="Remove item"
               >
                 ×
@@ -92,7 +117,7 @@ const Cart = () => {
         <div className="cart-summary">
           <div className="summary-row">
             <span className="summary-label">Subtotal:</span>
-            <span className="summary-value">${getTotalPrice().toFixed(2)}</span>
+            <span className="summary-value">₹{getTotalPrice().toFixed(2)}</span>
           </div>
           <div className="summary-row">
             <span className="summary-label">Shipping:</span>
@@ -100,7 +125,7 @@ const Cart = () => {
           </div>
           <div className="summary-row total">
             <span className="summary-label">Total:</span>
-            <span className="summary-value">${getTotalPrice().toFixed(2)}</span>
+            <span className="summary-value">₹{getTotalPrice().toFixed(2)}</span>
           </div>
           <button className="checkout-button" onClick={handleCheckout}>
             Proceed to Checkout
@@ -112,4 +137,3 @@ const Cart = () => {
 };
 
 export { Cart };
-

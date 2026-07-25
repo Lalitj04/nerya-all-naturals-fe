@@ -38,7 +38,8 @@ const Header = () => {
                     {user?.username?.charAt(0).toUpperCase() || 'U'}
                   </div>
                 </div>
-                <span className="user-name">{user?.username}</span>
+                <Link to="/profile" className="user-name">{user?.username}</Link>
+                <Link to="/orders" className="header-link">Orders</Link>
                 <button className="logout-button" onClick={logout}>
                   Logout
                 </button>

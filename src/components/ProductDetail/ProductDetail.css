@@ -527,3 +527,9 @@
   cursor: pointer;
 }
 .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.cart-success-message {
+  color: #2e7d32;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}

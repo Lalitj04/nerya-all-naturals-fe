@@ -35,6 +35,9 @@ const ProductDetail = () => {
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
+  const [cartMessage, setCartMessage] = useState(null);
+  const [cartError, setCartError] = useState(null);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   // Reviews state
   const [reviews, setReviews] = useState([]);
@@ -119,9 +122,23 @@ const ProductDetail = () => {
     if (next >= 1 && next <= maxQuantity) setQuantity(next);
   };
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity);
-    alert(`${product.name} added to cart!`);
+  const handleAddToCart = async () => {
+    setAddingToCart(true);
+    setCartError(null);
+    setCartMessage(null);
+    try {
+      await addToCart(product, quantity);
+      setCartMessage(`${product.name} added to cart!`);
+    } catch (err) {
+      const apiError = err.apiError || err;
+      setCartError(
+        apiError?.code === 'INSUFFICIENT_STOCK'
+          ? apiError.message || 'Not enough stock available for this quantity.'
+          : apiError?.message || 'Could not add to cart. Please try again.'
+      );
+    } finally {
+      setAddingToCart(false);
+    }
   };
 
   const submitReview = async (e) => {
@@ -289,18 +306,22 @@ const ProductDetail = () => {
               <button
                 className="add-to-cart-btn"
                 onClick={handleAddToCart}
-                disabled={outOfStock}
+                disabled={outOfStock || addingToCart}
               >
-                Add to Cart
+                {addingToCart ? 'Adding…' : 'Add to Cart'}
               </button>
               <button
                 className="buy-now-btn"
                 onClick={handleAddToCart}
-                disabled={outOfStock}
+                disabled={outOfStock || addingToCart}
               >
                 Buy Now
               </button>
             </div>
+            {cartError && <ErrorMessage error={cartError} />}
+            {cartMessage && (
+              <p className="cart-success-message" role="status">{cartMessage}</p>
+            )}
           </div>
         </div>
 

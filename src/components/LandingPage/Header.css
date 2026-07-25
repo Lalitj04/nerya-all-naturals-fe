@@ -157,3 +157,14 @@
   }
 }
 
+
+.header-link {
+  color: var(--mud-medium);
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin: 0 0.5rem;
+}
+
+.header-link:hover {
+  color: var(--pink-dark);
+}

@@ -74,22 +74,22 @@ Execute these **one at a time, top to bottom** — the order respects dependenci
 - [x] **T21.** Update `src/components/Products/Products.jsx` (landing carousel) to source categories from the API and remove the `console.log` on line 75.
 
 ### Phase 4 — Cart
-- [ ] **T22.** Rewrite `src/context/CartContext.jsx` onto `/api/cart`: `GET /api/cart` on load/login, `POST /api/cart/items` (add/merge), `PUT /api/cart/items/{productId}` (set qty, 0 removes), `DELETE /api/cart/items/{productId}`, `DELETE /api/cart` (clear). Use numeric `unitPrice`/`lineTotal`/`grandTotal` from `CartResponse` — remove all `item.price.replace('$','')` parsing.
-- [ ] **T23.** Handle `409 INSUFFICIENT_STOCK` from `POST /api/cart/items` with a user-facing message in the add-to-cart flows.
-- [ ] **T24.** Implement guest-cart behavior: since the backend cart is JWT-scoped, either require login before add-to-cart, or keep a local guest cart and merge/sync to `/api/cart` on login.
+- [x] **T22.** Rewrite `src/context/CartContext.jsx` onto `/api/cart`: `GET /api/cart` on load/login, `POST /api/cart/items` (add/merge), `PUT /api/cart/items/{productId}` (set qty, 0 removes), `DELETE /api/cart/items/{productId}`, `DELETE /api/cart` (clear). Use numeric `unitPrice`/`lineTotal`/`grandTotal` from `CartResponse` — remove all `item.price.replace('$','')` parsing.
+- [x] **T23.** Handle `409 INSUFFICIENT_STOCK` from `POST /api/cart/items` with a user-facing message in the add-to-cart flows.
+- [x] **T24.** Implement guest-cart behavior: since the backend cart is JWT-scoped, either require login before add-to-cart, or keep a local guest cart and merge/sync to `/api/cart` on login.
 
 ### Phase 5 — User Profile & Addresses (checkout depends on addresses)
-- [ ] **T25.** Create a `/profile` page/route showing `GET /api/customers/me` (`customerName`, `customerPhone`, `dateOfBirth`, `gender`, `username`, `email`) with edits via `PUT /api/customers/me`; link it from the Header user menu.
-- [ ] **T26.** Build an address book UI (on profile, reused in checkout): `GET`/`POST`/`PUT`/`DELETE /api/customers/me/addresses[/{addressId}]` with `isDefault` handling.
+- [x] **T25.** Create a `/profile` page/route showing `GET /api/customers/me` (`customerName`, `customerPhone`, `dateOfBirth`, `gender`, `username`, `email`) with edits via `PUT /api/customers/me`; link it from the Header user menu.
+- [x] **T26.** Build an address book UI (on profile, reused in checkout): `GET`/`POST`/`PUT`/`DELETE /api/customers/me/addresses[/{addressId}]` with `isDefault` handling.
 
 ### Phase 6 — Checkout / Orders / Payments (revenue-critical path)
-- [ ] **T27.** Build a checkout address-selection step using the T26 address book (`GET /api/customers/me/addresses`).
-- [ ] **T28.** Replace `handleCheckout` in `src/components/Cart/Cart.jsx` (currently `alert()` + `clearCart()`) with `POST /api/orders/checkout` (`{ addressId }`, optional `Idempotency-Key` header); handle `409` (empty cart / insufficient stock) and `404` (address not owned).
-- [ ] **T29.** After order creation, call `POST /api/payments/create` (`{ orderNumber, provider }` — `"COD"`/`"RAZORPAY"`); COD → immediate success; Razorpay → integrate the Checkout widget using returned `checkoutKeyId`/`providerOrderId`/`amount`/`currency`.
-- [ ] **T30.** Create order confirmation route `/orders/:orderNumber` showing the placed order.
-- [ ] **T31.** Create order history route `/orders` via `GET /api/orders/me` (paged) with detail via `GET /api/orders/me/{orderNumber}`.
-- [ ] **T32.** Add order cancellation UI (shown only while `status` ∈ `PENDING`/`CONFIRMED`/`PACKED`) calling `POST /api/orders/me/{orderNumber}/cancel`.
-- [ ] **T33.** Register new routes in `src/App.jsx`: `/checkout`, `/orders`, `/orders/:orderNumber`, `/profile`.
+- [x] **T27.** Build a checkout address-selection step using the T26 address book (`GET /api/customers/me/addresses`).
+- [x] **T28.** Replace `handleCheckout` in `src/components/Cart/Cart.jsx` (currently `alert()` + `clearCart()`) with `POST /api/orders/checkout` (`{ addressId }`, optional `Idempotency-Key` header); handle `409` (empty cart / insufficient stock) and `404` (address not owned).
+- [x] **T29.** After order creation, call `POST /api/payments/create` (`{ orderNumber, provider }` — `"COD"`/`"RAZORPAY"`); COD → immediate success; Razorpay → integrate the Checkout widget using returned `checkoutKeyId`/`providerOrderId`/`amount`/`currency`.
+- [x] **T30.** Create order confirmation route `/orders/:orderNumber` showing the placed order.
+- [x] **T31.** Create order history route `/orders` via `GET /api/orders/me` (paged) with detail via `GET /api/orders/me/{orderNumber}`.
+- [x] **T32.** Add order cancellation UI (shown only while `status` ∈ `PENDING`/`CONFIRMED`/`PACKED`) calling `POST /api/orders/me/{orderNumber}/cancel`.
+- [x] **T33.** Register new routes in `src/App.jsx`: `/checkout`, `/orders`, `/orders/:orderNumber`, `/profile`.
 
 ### Phase 7 — Admin panel (gated by ROLE_ADMIN)
 - [ ] **T34.** Gate `/admin` in `App.jsx` with the `AdminRoute` guard from T13.

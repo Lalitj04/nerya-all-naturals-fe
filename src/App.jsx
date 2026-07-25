@@ -11,9 +11,12 @@ import { BlogDetail } from './components/Blog/BlogDetail';
 import { ProductListing } from './components/ProductListing';
 import { ProductDetail } from './components/ProductDetail';
 import { Cart } from './components/Cart';
+import { Checkout } from './components/Checkout';
+import { Profile } from './components/Profile';
+import { OrderConfirmation, OrderHistory } from './components/Orders';
 import { Admin } from './components/Admin';
 import { Login, Signup } from './components/Auth';
-import { AdminRoute } from './components/common';
+import { AdminRoute, ProtectedRoute } from './components/common';
 import { blogs } from './data/blogs';
 import './App.css';
 
@@ -32,6 +35,38 @@ const App = () => {
                 <Route path="/products/:categoryId" element={<ProductListing />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/cart" element={<Cart />} />
+                <Route
+                  path="/checkout"
+                  element={
+                    <ProtectedRoute>
+                      <Checkout />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <Profile />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders"
+                  element={
+                    <ProtectedRoute>
+                      <OrderHistory />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders/:orderNumber"
+                  element={
+                    <ProtectedRoute>
+                      <OrderConfirmation />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path="/admin"
                   element={
