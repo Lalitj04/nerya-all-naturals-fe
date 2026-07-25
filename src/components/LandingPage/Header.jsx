@@ -21,6 +21,7 @@ const Header = () => {
           <li><Link to="/about">About</Link></li>
           <li><a href="#products">Products</a></li>
           <li><a href="#contact">Contact</a></li>
+          <li><Link to="/admin">Admin</Link></li>
         </ul>
         <div className="header-actions">
           <Link to="/cart" className="cart-icon-container">

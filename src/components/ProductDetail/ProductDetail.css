@@ -142,6 +142,13 @@
   margin: 0;
 }
 
+.product-stock {
+  font-size: 0.95rem;
+  color: var(--mud-medium);
+  margin: 0.5rem 0 0 0;
+  font-weight: 500;
+}
+
 /* Offers Section */
 .offers-section {
   background-color: var(--pink-lightest);

@@ -1,16 +1,17 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { getProductsByCategory, getCategoryTitle } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
 import './ProductListing.css';
 
 const ProductListing = () => {
   const { category } = useParams();
   const navigate = useNavigate();
+  const { getProductsByCategory, getCategoryTitle } = useProducts();
 
   const handleProductClick = (productId) => {
     navigate(`/product/${productId}`);
   };
-  
+
   const categoryProducts = getProductsByCategory(category);
   const categoryTitle = getCategoryTitle(category);
 
@@ -50,7 +51,7 @@ const ProductListing = () => {
               onClick={() => handleProductClick(product.id)}
             >
               <div className="product-item-image">
-                <img src={product.image} alt={product.name} />
+                <img src={product.image?.default ?? product.image} alt={product.name} />
               </div>
               <div className="product-item-info">
                 <h3 className="product-item-name">{product.name}</h3>

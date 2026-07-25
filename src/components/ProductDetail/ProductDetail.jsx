@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { products } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
 import { useCart } from '../../context/CartContext';
 import './ProductDetail.css';
 
@@ -9,8 +9,9 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
-  
-  const product = products.find(p => p.id === parseInt(id));
+  const { getProductById } = useProducts();
+
+  const product = getProductById(id);
 
   if (!product) {
     return (
@@ -30,9 +31,13 @@ const ProductDetail = () => {
     alert(`${product.name} added to cart!`);
   };
 
+  const stock = product.inventory ?? 0;
+  const maxQuantity = Math.min(10, stock);
+  const outOfStock = stock <= 0;
+
   const handleQuantityChange = (delta) => {
     const newQuantity = quantity + delta;
-    if (newQuantity >= 1 && newQuantity <= 10) {
+    if (newQuantity >= 1 && newQuantity <= maxQuantity) {
       setQuantity(newQuantity);
     }
   };
@@ -54,12 +59,12 @@ const ProductDetail = () => {
           {/* Product Images */}
           <div className="product-images">
             <div className="main-image">
-              <img src={product.image} alt={product.name} />
+              <img src={product.image?.default ?? product.image} alt={product.name} />
             </div>
             <div className="thumbnail-images">
-              <img src={product.image} alt={product.name} className="thumbnail active" />
-              <img src={product.image} alt={product.name} className="thumbnail" />
-              <img src={product.image} alt={product.name} className="thumbnail" />
+              <img src={product.image?.default ?? product.image} alt={product.name} className="thumbnail active" />
+              <img src={product.image?.default ?? product.image} alt={product.name} className="thumbnail" />
+              <img src={product.image?.default ?? product.image} alt={product.name} className="thumbnail" />
             </div>
           </div>
 
@@ -68,6 +73,9 @@ const ProductDetail = () => {
             <span className="product-category">{product.category}</span>
             <h1 className="product-title">{product.name}</h1>
             <p className="product-description">{product.description}</p>
+            {typeof stock === 'number' && (
+              <p className="product-stock">{outOfStock ? 'Out of stock' : `In stock: ${stock}`}</p>
+            )}
 
             {/* Offers */}
             <div className="offers-section">
@@ -105,11 +113,11 @@ const ProductDetail = () => {
                   -
                 </button>
                 <span className="quantity-value">{quantity}</span>
-                <button 
-                  className="quantity-btn" 
-                  onClick={() => handleQuantityChange(1)}
-                  disabled={quantity >= 10}
-                >
+<button 
+                className="quantity-btn" 
+                onClick={() => handleQuantityChange(1)}
+                disabled={quantity >= maxQuantity}
+              >
                   +
                 </button>
               </div>
@@ -117,10 +125,10 @@ const ProductDetail = () => {
 
             {/* Action Buttons */}
             <div className="action-buttons">
-              <button className="add-to-cart-btn" onClick={handleAddToCart}>
+              <button className="add-to-cart-btn" onClick={handleAddToCart} disabled={outOfStock}>
                 Add to Cart
               </button>
-              <button className="buy-now-btn" onClick={handleAddToCart}>
+              <button className="buy-now-btn" onClick={handleAddToCart} disabled={outOfStock}>
                 Buy Now
               </button>
             </div>
