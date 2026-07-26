@@ -28,7 +28,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { getProductById } = useProducts();
   const { addToCart } = useCart();
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, isAdmin } = useUser();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -171,6 +171,18 @@ const ProductDetail = () => {
       setReviewError(apiErr);
     } finally {
       setReviewSubmitting(false);
+    }
+  };
+
+  const moderateReview = async (reviewId) => {
+    if (!window.confirm('Delete this review (moderation)?')) return;
+    setReviewError(null);
+    try {
+      await reviewsService.deleteReviewAdmin(reviewId);
+      loadReviews(reviewsPageNum);
+      loadProduct();
+    } catch (err) {
+      setReviewError(err.apiError || { message: 'Failed to delete review' });
     }
   };
 
@@ -423,6 +435,15 @@ const ProductDetail = () => {
                       <Stars rating={review.rating} />
                       {review.verifiedPurchase && (
                         <span className="verified-badge">Verified purchase</span>
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className="review-moderate-btn"
+                          onClick={() => moderateReview(review.id)}
+                        >
+                          Delete
+                        </button>
                       )}
                     </div>
                     {review.title && <p className="review-title">{review.title}</p>}

@@ -92,24 +92,24 @@ Execute these **one at a time, top to bottom** — the order respects dependenci
 - [x] **T33.** Register new routes in `src/App.jsx`: `/checkout`, `/orders`, `/orders/:orderNumber`, `/profile`.
 
 ### Phase 7 — Admin panel (gated by ROLE_ADMIN)
-- [ ] **T34.** Gate `/admin` in `App.jsx` with the `AdminRoute` guard from T13.
-- [ ] **T35.** Rewrite the "Products" tab in `Admin.jsx` to real endpoints: `GET /api/products/admin/all`, `POST /api/products/admin` (full request: `sku`, `shortDescription`, `longDescription`, `discountPercentage`, `brand`, `weight`, `minQuantity`, `isFeatured`, `categoryId`, `tags`, `metaTitle`, `metaDescription`, `mediaAssetIds`), `PUT`/`DELETE /api/products/admin/{id}`.
-- [ ] **T36.** Rewrite the "Inventory" tab to `GET /api/inventory/admin/all` + `PUT /api/inventory/admin/{id}` (`quantityOnHand`, `quantityReserved`, `quantitySold`, `minStockLevel`, `maxStockLevel`, `reorderQuantity`).
-- [ ] **T37.** Add a "Categories" admin tab: `GET /api/categories`, `POST /api/categories/admin`, `PUT`/`DELETE /api/categories/admin/{id}` (handle `409` when still referenced).
-- [ ] **T38.** Add an "Orders" admin tab: `GET /api/orders/admin` (filters `status`, `customerId`, `from`, `to`, paged), `GET /api/orders/admin/{orderNumber}`, `PUT /api/orders/admin/{orderNumber}/status` (handle `409` illegal transitions).
-- [ ] **T39.** Add media upload (embedded in product/category/blog forms): `POST /api/media/admin/upload` (multipart: `file`, `category`, `altText`, `sortOrder`, `productId`/`categoryId`/`blogId`), replacing raw "Image URL" text inputs; support `PUT`/`DELETE /api/media/admin/{id}?hard=`.
-- [ ] **T40.** Add review moderation (delete) via `DELETE /api/reviews/admin/{reviewId}`.
-- [ ] **T41.** Add a "Users" admin tab (lower priority): `GET /api/users`, `POST /api/users`, `PUT`/`DELETE /api/users/{id}`.
+- [x] **T34.** Gate `/admin` in `App.jsx` with the `AdminRoute` guard from T13.
+- [x] **T35.** Rewrite the "Products" tab in `Admin.jsx` to real endpoints: `GET /api/products/admin/all`, `POST /api/products/admin` (full request: `sku`, `shortDescription`, `longDescription`, `discountPercentage`, `brand`, `weight`, `minQuantity`, `isFeatured`, `categoryId`, `tags`, `metaTitle`, `metaDescription`, `mediaAssetIds`), `PUT`/`DELETE /api/products/admin/{id}`.
+- [x] **T36.** Rewrite the "Inventory" tab to `GET /api/inventory/admin/all` + `PUT /api/inventory/admin/{id}` (`quantityOnHand`, `quantityReserved`, `quantitySold`, `minStockLevel`, `maxStockLevel`, `reorderQuantity`).
+- [x] **T37.** Add a "Categories" admin tab: `GET /api/categories`, `POST /api/categories/admin`, `PUT`/`DELETE /api/categories/admin/{id}` (handle `409` when still referenced).
+- [x] **T38.** Add an "Orders" admin tab: `GET /api/orders/admin` (filters `status`, `customerId`, `from`, `to`, paged), `GET /api/orders/admin/{orderNumber}`, `PUT /api/orders/admin/{orderNumber}/status` (handle `409` illegal transitions).
+- [x] **T39.** Add media upload (embedded in product/category/blog forms): `POST /api/media/admin/upload` (multipart: `file`, `category`, `altText`, `sortOrder`, `productId`/`categoryId`/`blogId`), replacing raw "Image URL" text inputs; support `PUT`/`DELETE /api/media/admin/{id}?hard=`.
+- [x] **T40.** Add review moderation (delete) via `DELETE /api/reviews/admin/{reviewId}`.
+- [x] **T41.** Add a "Users" admin tab (lower priority): `GET /api/users`, `POST /api/users`, `PUT`/`DELETE /api/users/{id}`.
 
 ### Phase 8 — Blog
-- [ ] **T42.** Create a public blog listing route `/blog` via `GET /api/blogs` (paged, published-only), distinct from the landing carousel.
-- [ ] **T43.** Change the blog detail route from `/blog/:id` to `/blog/:slug` and rewrite `BlogDetail.jsx` to fetch `GET /api/blogs/{slug}` and render the real `content` field (removing the array-index lookup and Lorem Ipsum filler).
-- [ ] **T44.** Update `src/components/Blog/Blog.jsx` "Read More" navigation from `/blog/${index}` to `blog.slug`.
-- [ ] **T45.** Add a "Blog" admin tab: create/edit via `POST`/`PUT /api/blogs/admin[/{id}]`, list via `GET /api/blogs/admin`, publish/unpublish via `POST /api/blogs/admin/{id}/publish` / `/unpublish`, delete via `DELETE /api/blogs/admin/{id}`, with cover-image upload (`category=BLOG`, `blogId`, `sortOrder=0`).
+- [x] **T42.** Create a public blog listing route `/blog` via `GET /api/blogs` (paged, published-only), distinct from the landing carousel.
+- [x] **T43.** Change the blog detail route from `/blog/:id` to `/blog/:slug` and rewrite `BlogDetail.jsx` to fetch `GET /api/blogs/{slug}` and render the real `content` field (removing the array-index lookup and Lorem Ipsum filler).
+- [x] **T44.** Update `src/components/Blog/Blog.jsx` "Read More" navigation from `/blog/${index}` to `blog.slug`.
+- [x] **T45.** Add a "Blog" admin tab: create/edit via `POST`/`PUT /api/blogs/admin[/{id}]`, list via `GET /api/blogs/admin`, publish/unpublish via `POST /api/blogs/admin/{id}/publish` / `/unpublish`, delete via `DELETE /api/blogs/admin/{id}`, with cover-image upload (`category=BLOG`, `blogId`, `sortOrder=0`).
 
 ### Phase 9 — Cleanup / Polish
-- [ ] **T46.** Delete now-dead code once API integration is live: `getProductsByCategory`/`getCategoryTitle` exports in `src/data/products.js`, `src/data/products.js` itself, and `src/data/blogs.js`.
-- [ ] **T47.** Ensure loading/error states and PropTypes (per `.cursorrules`) are present on all components touched above; audit for any remaining `console.log`s.
+- [x] **T46.** Delete now-dead code once API integration is live: `getProductsByCategory`/`getCategoryTitle` exports in `src/data/products.js`, `src/data/products.js` itself, and `src/data/blogs.js`.
+- [x] **T47.** Ensure loading/error states and PropTypes (per `.cursorrules`) are present on all components touched above; audit for any remaining `console.log`s.
 
 ## Rationale for the Ordering
 

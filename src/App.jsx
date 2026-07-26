@@ -7,7 +7,7 @@ import { Header } from './components/LandingPage/Header';
 import { Footer } from './components/LandingPage/Footer';
 import { LandingPage } from './components/LandingPage';
 import { About } from './components/About';
-import { BlogDetail } from './components/Blog/BlogDetail';
+import { BlogDetail, BlogList } from './components/Blog';
 import { ProductListing } from './components/ProductListing';
 import { ProductDetail } from './components/ProductDetail';
 import { Cart } from './components/Cart';
@@ -17,7 +17,6 @@ import { OrderConfirmation, OrderHistory } from './components/Orders';
 import { Admin } from './components/Admin';
 import { Login, Signup } from './components/Auth';
 import { AdminRoute, ProtectedRoute } from './components/common';
-import { blogs } from './data/blogs';
 import './App.css';
 
 const App = () => {
@@ -75,7 +74,8 @@ const App = () => {
                     </AdminRoute>
                   }
                 />
-                <Route path="/blog/:id" element={<BlogDetail blogs={blogs} />} />
+                <Route path="/blog" element={<BlogList />} />
+                <Route path="/blog/:slug" element={<BlogDetail />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
               </Routes>

@@ -533,3 +533,19 @@
   font-weight: 600;
   margin-top: 0.75rem;
 }
+
+/* Phase 7 (T40): admin review moderation button */
+.review-moderate-btn {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #d9534f;
+  color: #d9534f;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.review-moderate-btn:hover {
+  background: #d9534f;
+  color: #fff;
+}

@@ -3,7 +3,6 @@ import { Features } from './Features';
 import { ImageTextSection } from '../ImageTextSection';
 import { Products } from '../Products';
 import { Blog } from '../Blog';
-import { blogs } from '../../data/blogs';
 import { useCategories } from '../../context/CategoriesContext';
 import productImage1 from '../../assets/images/products/product-placeholder-1.svg';
 import productImage2 from '../../assets/images/products/product-placeholder-2.svg';
@@ -54,7 +53,7 @@ const LandingPage = () => {
         buttonText="View Collection"
       />
       
-      <Blog blogs={blogs} />
+      <Blog />
     </main>
   );
 };

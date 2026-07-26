@@ -162,3 +162,15 @@
   }
 }
 
+
+/* Phase 8: real content rendering */
+.blog-detail-excerpt {
+  font-size: 1.15rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+.blog-detail-text img {
+  max-width: 100%;
+  height: auto;
+}

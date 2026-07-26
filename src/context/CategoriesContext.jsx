@@ -11,8 +11,8 @@ import * as categoriesService from '../services/categoriesService';
 /**
  * Single source of truth for catalog categories (T15).
  * Fetches `GET /api/categories` (all active) once on mount and exposes
- * lookup helpers, so category names/slugs are no longer hardcoded in
- * ProductsContext, data/products.js or Admin.jsx.
+ * lookup helpers, so category names/slugs are no longer hardcoded across
+ * the app.
  */
 const CategoriesContext = createContext();
 
