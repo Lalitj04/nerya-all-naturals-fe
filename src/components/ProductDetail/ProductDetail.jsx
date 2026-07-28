@@ -113,8 +113,14 @@ const ProductDetail = () => {
         : [];
 
   const stock = product.quantity ?? 0;
-  const outOfStock = !product.inStock || stock <= 0;
-  const maxQuantity = Math.max(1, Math.min(10, stock));
+  // Trust the server-computed `inStock` flag as authoritative. `quantity` on the
+  // ProductResponse can lag inventory (stock lives in the inventory table), so
+  // only fall back to it when the API doesn't send `inStock` at all.
+  const outOfStock =
+    product.inStock === false || (product.inStock == null && stock <= 0);
+  // Use quantity as a soft cap when known; otherwise let the server enforce the
+  // real limit via a 409 INSUFFICIENT_STOCK on add-to-cart.
+  const maxQuantity = stock > 0 ? Math.max(1, Math.min(10, stock)) : 10;
   const hasDiscount = product.price > product.sellingPrice;
 
   const handleQuantityChange = (delta) => {

@@ -1,4 +1,5 @@
 import { Hero } from './Hero';
+import { Banner } from './Banner';
 import { Features } from './Features';
 import { ImageTextSection } from '../ImageTextSection';
 import { Products } from '../Products';
@@ -24,6 +25,8 @@ const LandingPage = () => {
   return (
     <main className="landing-page">
       <Hero />
+
+      <Banner />
 
       <Features />
 

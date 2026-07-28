@@ -6,6 +6,7 @@ import { AdminCategories } from './AdminCategories';
 import { AdminOrders } from './AdminOrders';
 import { AdminUsers } from './AdminUsers';
 import { AdminBlog } from './AdminBlog';
+import { AdminMedia } from './AdminMedia';
 import './Admin.css';
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
   { id: 'categories', label: 'Categories', Component: AdminCategories },
   { id: 'orders', label: 'Orders', Component: AdminOrders },
   { id: 'blog', label: 'Blog', Component: AdminBlog },
+  { id: 'media', label: 'Media', Component: AdminMedia },
   { id: 'users', label: 'Users', Component: AdminUsers },
 ];
 

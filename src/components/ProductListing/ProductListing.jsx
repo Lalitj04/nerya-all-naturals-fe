@@ -164,7 +164,7 @@ const ProductListing = () => {
                       src={product.primaryImageUrl || product.images?.[0]?.publicUrl}
                       alt={product.name}
                     />
-                    {!product.inStock && (
+                    {product.inStock === false && (
                       <span className="product-item-badge">Out of stock</span>
                     )}
                   </div>

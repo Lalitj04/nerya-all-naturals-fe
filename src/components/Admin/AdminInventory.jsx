@@ -38,7 +38,7 @@ const AdminInventory = () => {
 
   const handleSave = async (item) => {
     const edit = edits[item.id] || {};
-    const payload = {};
+    const payload = { productId: item.productId };
     FIELDS.forEach(({ key }) => {
       payload[key] = Number(edit[key] ?? item[key]) || 0;
     });
